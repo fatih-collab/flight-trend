@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Unit test dan data quality test
+        run: pytest --cov=flight_pipeline --cov-report=term-missing
+      - name: Jalankan pipeline penuh pada sampel asli (12 batch bulanan)
+        env:
+          PYTHONPATH: src
+          FLIGHT_DATA_DIR: ${{ runner.temp }}/data
+          FLIGHT_SOURCE_DIR: data/sample
+          FLIGHT_RESULTS_DIR: ${{ runner.temp }}/results
+          FLIGHT_MIN_AIRPORT_FLIGHTS: "5"
+        run: |
+          python -m flight_pipeline.cli run
+          python -m flight_pipeline.cli status
+          python -m flight_pipeline.cli analyze
+
+  dag-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang Airflow dengan constraint resmi
+        run: |
+          pip install "apache-airflow==2.10.5" pytest -r requirements.txt \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
+      - name: Test DAG (DagBag tanpa error impor, urutan task benar)
+        env:
+          AIRFLOW_HOME: ${{ runner.temp }}/airflow
+          AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+        run: |
+          airflow db migrate
+          pytest tests/test_dag.py
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image Docker Compose
+        run: docker compose build

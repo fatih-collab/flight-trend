@@ -1,0 +1,6 @@
+duckdb>=1.1
+pyarrow>=14
+pandas>=2.0
+pydantic>=2.5
+requests>=2.31
+matplotlib>=3.7

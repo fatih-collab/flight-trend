@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flight-pipeline"
+version = "1.0.0"
+description = "Pipeline data end-to-end (ingestion, kontrak data, star schema DuckDB, orkestrasi Airflow) untuk dataset 2015 Flight Delays and Cancellations"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests", "dags"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

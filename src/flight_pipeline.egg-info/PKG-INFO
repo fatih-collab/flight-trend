@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: flight-pipeline
+Version: 1.0.0
+Summary: Pipeline data end-to-end (ingestion, kontrak data, star schema DuckDB, orkestrasi Airflow) untuk dataset 2015 Flight Delays and Cancellations
+Requires-Python: >=3.10

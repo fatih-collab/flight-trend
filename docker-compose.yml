@@ -1,0 +1,32 @@
+# Menjalankan Airflow (mode standalone: webserver + scheduler + triggerer) dengan pipeline penerbangan.
+#   docker compose up --build            -> UI di http://localhost:8080
+#   kata sandi admin: lihat log container ("standalone_admin_password") atau
+#   docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt
+# Letakkan flights.csv, airlines.csv, airports.csv di data/source/ (atau pakai data/sample untuk demo cepat:
+# ubah FLIGHT_SOURCE_DIR menjadi /opt/airflow/data/sample).
+services:
+  airflow:
+    build: .
+    command: standalone
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      PYTHONPATH: /opt/airflow/src
+      FLIGHT_DATA_DIR: /opt/airflow/data
+      FLIGHT_SOURCE_DIR: /opt/airflow/data/source
+      FLIGHT_RESULTS_DIR: /opt/airflow/results
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./results:/opt/airflow/results
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

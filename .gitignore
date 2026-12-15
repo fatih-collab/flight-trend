@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+
+# Data besar (flights.csv sekitar 565 MB) diunduh sendiri; hanya sampel kecil (CC0) yang ikut repo
+data/*
+!data/sample/
+!data/.gitkeep
+results/
+airflow_logs/
+logs/
+*.duckdb
+*.duckdb.wal
